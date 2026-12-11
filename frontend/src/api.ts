@@ -29,7 +29,8 @@ export interface Plan {
 export interface Status {
   mode: "mock" | "live";
   realTrades: boolean;
-  model: string;
+  engine: "rules" | "claude";
+  model: string | null;
   policyText: string;
   channels: { web: boolean; telegram: boolean; whatsapp: boolean };
 }

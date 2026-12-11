@@ -30,6 +30,10 @@ export const config = {
   host: str("HOST", "127.0.0.1"),
   appToken: str("APP_TOKEN"),
   model: str("CLAUDE_MODEL", "claude-opus-5-5"),
+  // "rules" = motor propio sin IA externa (por defecto). "claude" = usa Claude si hay ANTHROPIC_API_KEY.
+  engine: (str("AGENT_ENGINE", process.env.ANTHROPIC_API_KEY ? "claude" : "rules").toLowerCase() === "claude"
+    ? "claude"
+    : "rules") as "claude" | "rules",
   wallbit: {
     mode: mode as "live" | "mock",
     apiKey: wallbitApiKey,

@@ -24,13 +24,22 @@ sentinel-core/
 ## Cómo funciona
 
 1. Le escribes al agente, por ejemplo: «invierte 10 dólares en lo que más uso».
-2. El agente (Claude) usa herramientas **de solo lectura**: saldo, transacciones, búsqueda y ficha de acciones.
-3. Propone un plan con `propose_investment_plan`. El backend lo valida contra las reglas y el saldo.
+2. El agente lee tu saldo y tus transacciones, agrupa el gasto por empresa y verifica en Wallbit qué empresas se pueden comprar.
+3. Propone un plan repartido según lo que gastas en cada una. El backend lo valida contra las reglas y el saldo.
 4. Tú confirmas (botón, o «SI» en el chat).
 5. El backend vuelve a validar, mueve fondos de la cuenta corriente a inversión si hace falta
    (`POST /operations/internal`) y envía las órdenes de compra a mercado por monto en USD (`POST /trades`).
 
-El modelo **no tiene ninguna herramienta que compre**: comprar solo ocurre en el paso 5, tras tu confirmación.
+Comprar solo ocurre en el paso 5, tras tu confirmación.
+
+### Motor del agente
+
+- **`AGENT_ENGINE=rules` (por defecto):** motor propio que entiende pedidos en español con patrones
+  (`backend/src/agent/rules.ts`). No usa ningún servicio de IA externo ni necesita keys adicionales.
+  Entiende: «¿en qué gasté este mes?», «invierte 10 dólares en lo que más uso», «pon 5 dólares en el S&P 500»,
+  «compra 3 dólares de UBER y Netflix», «¿cuánto tengo?», «¿qué es NFLX?», «reglas».
+- **`AGENT_ENGINE=claude` (opcional):** conversación libre con Claude (`backend/src/agent/agent.ts`); requiere `ANTHROPIC_API_KEY`.
+  El modelo solo tiene herramientas de lectura y una para *proponer* planes: no puede comprar.
 
 ## Puesta en marcha
 
@@ -40,9 +49,6 @@ Requisitos: Node.js 20 o superior.
 npm run install:all
 cp backend/.env.example backend/.env    # en Windows: copy backend\.env.example backend\.env
 ```
-
-**Credenciales de Claude**: ejecuta `ant auth login` (inicias sesión en el navegador, no hace falta key)
-o pon `ANTHROPIC_API_KEY` en `backend/.env`.
 
 Abre dos terminales:
 

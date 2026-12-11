@@ -5,9 +5,12 @@ import { config, tradesAreReal } from "../config.js";
 import { wallbit } from "../wallbit/index.js";
 import { extractTxRows, getCashSnapshot, isoDate, matchBrand, normalizeTx } from "../wallbit/normalize.js";
 import { createPlan, spentToday, type Plan } from "./plans.js";
+import { chatRules } from "./rules.js";
 import { checkPlan, describePolicy, type PlannedOrder } from "./policy.js";
 
-const client = new Anthropic();
+// Claude es opcional: sin ANTHROPIC_API_KEY el agente usa el motor de reglas (rules.ts).
+let client: Anthropic | undefined;
+const claude = () => (client ??= new Anthropic());
 type MessageParam = Anthropic.Beta.Messages.BetaMessageParam;
 type ToolResult = Anthropic.Beta.Messages.BetaToolResultBlockParam;
 
@@ -222,6 +225,7 @@ export interface AgentReply {
 }
 
 export async function chat(sessionId: string, userText: string): Promise<AgentReply> {
+  if (config.engine === "rules") return chatRules(sessionId, userText);
   let session = sessions.get(sessionId);
   if (!session) {
     session = { system: buildSystem(), messages: [], busy: false };
@@ -238,7 +242,7 @@ export async function chat(sessionId: string, userText: string): Promise<AgentRe
 
   try {
     for (let i = 0; i < MAX_STEPS; i++) {
-      const response = await client.beta.messages.create({
+      const response = await claude().beta.messages.create({
         model: config.model,
         max_tokens: 16000,
         system: session.system,

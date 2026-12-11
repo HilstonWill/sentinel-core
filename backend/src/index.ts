@@ -54,7 +54,8 @@ api.get(
     res.json({
       mode: config.wallbit.mode,
       realTrades: tradesAreReal(),
-      model: config.model,
+      engine: config.engine,
+      model: config.engine === "claude" ? config.model : null,
       policy: config.policy,
       policyText: describePolicy(config.policy),
       channels: { web: true, telegram: Boolean(config.telegram.token), whatsapp: whatsappEnabled() },
@@ -140,6 +141,6 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
 app.listen(config.port, config.host, () => {
   const mode = config.wallbit.mode === "mock" ? "DEMO (datos ficticios)" : tradesAreReal() ? "REAL ⚠️ dinero real" : "REAL, órdenes simuladas";
   console.log(`\n🛡️  Sentinel backend en http://${config.host}:${config.port}`);
-  console.log(`   Wallbit: ${mode} · Modelo: ${config.model}`);
+  console.log(`   Wallbit: ${mode} · Agente: ${config.engine === "claude" ? `Claude (${config.model})` : "motor de reglas (sin IA externa)"}`);
   console.log(`   Telegram: ${startTelegram() ? "activo" : "desactivado"} · WhatsApp: ${whatsappEnabled() ? "activo" : "desactivado"}\n`);
 });
