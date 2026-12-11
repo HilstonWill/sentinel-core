@@ -89,6 +89,18 @@ export default function App() {
     }
   };
 
+  const resetDemo = async () => {
+    if (!confirm("¿Reiniciar los datos de prueba? Se borran las compras y conversaciones de la demo.")) return;
+    try {
+      await api.resetDemo();
+      setMessages([]);
+      setPlans({});
+      await loadOverview();
+    } catch (err) {
+      setFatal(handleError(err));
+    }
+  };
+
   const reset = async () => {
     await api.reset().catch(handleError);
     setMessages([]);
@@ -132,7 +144,7 @@ export default function App() {
         {status && (
           <div className="mode">
             {status.mode === "mock" ? (
-              <span className="badge badge-sim">Cuenta demo</span>
+              <span className="badge badge-sim">Datos de prueba</span>
             ) : status.realTrades ? (
               <span className="badge badge-real">Wallbit · dinero real</span>
             ) : (
@@ -143,6 +155,17 @@ export default function App() {
           </div>
         )}
       </header>
+
+      {status?.mode === "mock" && (
+        <div className="banner demo">
+          <span>
+            🧪 <strong>Datos de prueba.</strong> La cuenta, los gastos y las compras son ficticios: no se mueve dinero real.
+          </span>
+          <button className="ghost small" onClick={resetDemo}>
+            Reiniciar demo
+          </button>
+        </div>
+      )}
 
       {fatal && <div className="banner error">{fatal}</div>}
 

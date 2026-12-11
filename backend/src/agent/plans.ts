@@ -32,6 +32,12 @@ const PLAN_TTL_MS = 15 * 60_000;
 const plans = new Map<string, Plan>();
 const spentByDay = new Map<string, number>();
 
+/** Borra planes y contadores (solo para reiniciar la cuenta de prueba). */
+export function resetPlans() {
+  plans.clear();
+  spentByDay.clear();
+}
+
 const today = () => new Date().toISOString().slice(0, 10);
 export const spentToday = () => spentByDay.get(today()) ?? 0;
 

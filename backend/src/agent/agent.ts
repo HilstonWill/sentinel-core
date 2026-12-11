@@ -210,6 +210,10 @@ export function resetSession(sessionId: string) {
   sessions.delete(sessionId);
 }
 
+export function resetAllSessions() {
+  sessions.clear();
+}
+
 /** Añade una nota del sistema al historial (p. ej. el resultado de una ejecución) sin llamar al modelo. */
 export function appendNote(sessionId: string, note: string) {
   const s = sessions.get(sessionId);

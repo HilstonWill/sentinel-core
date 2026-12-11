@@ -95,6 +95,7 @@ export const api = {
   status: () => request<Status>("/status"),
   overview: (days = 30) => request<Overview>(`/overview?days=${days}`),
   chat: (message: string) => request<ChatResponse>("/chat", { method: "POST", body: JSON.stringify({ message }) }),
+  resetDemo: () => request<{ ok: true }>("/demo/reset", { method: "POST" }),
   reset: () => request<{ ok: true }>("/reset", { method: "POST" }),
   confirm: (id: string) => request<{ plan: Plan; text: string }>(`/plans/${id}/confirm`, { method: "POST" }),
   cancel: (id: string) => request<{ plan: Plan }>(`/plans/${id}/cancel`, { method: "POST" }),

@@ -1,13 +1,14 @@
 import crypto from "node:crypto";
 import express, { type NextFunction, type Request, type Response } from "express";
-import { appendNote, chat, resetSession } from "./agent/agent.js";
-import { cancelPlan, executePlan, getPlan, listPlans } from "./agent/plans.js";
+import { appendNote, chat, resetAllSessions, resetSession } from "./agent/agent.js";
+import { cancelPlan, executePlan, getPlan, listPlans, resetPlans } from "./agent/plans.js";
 import { describePolicy } from "./agent/policy.js";
 import { formatResult } from "./channels/conversation.js";
 import { startTelegram } from "./channels/telegram.js";
 import { whatsappEnabled, whatsappRouter } from "./channels/whatsapp.js";
 import { config, tradesAreReal } from "./config.js";
 import { wallbit, WallbitError } from "./wallbit/index.js";
+import { MockWallbit } from "./wallbit/mock.js";
 import { buildOverview } from "./wallbit/normalize.js";
 
 const app = express();
@@ -86,6 +87,18 @@ api.post(
   "/reset",
   wrap(async (req, res) => {
     resetSession(webSession(req));
+    res.json({ ok: true });
+  }),
+);
+
+// Reinicia la cuenta de prueba. Nunca disponible con una cuenta real.
+api.post(
+  "/demo/reset",
+  wrap(async (_req, res) => {
+    if (!(wallbit instanceof MockWallbit)) throw new HttpError(403, "Solo disponible con datos de prueba");
+    wallbit.reset();
+    resetPlans();
+    resetAllSessions();
     res.json({ ok: true });
   }),
 );
