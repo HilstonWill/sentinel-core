@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { api, setToken, UnauthorizedError, type Overview, type Plan, type Status } from "./api";
+import { api, getToken, setToken, UnauthorizedError, type Overview, type Plan, type Status } from "./api";
 import { ChatPanel, type ChatMessage } from "./components/ChatPanel";
 import { OverviewPanel } from "./components/OverviewPanel";
 
@@ -108,8 +108,9 @@ export default function App() {
           }}
         >
           <h2>🔒 Acceso a Sentinel</h2>
-          <p className="muted">Ingresa el APP_TOKEN configurado en el backend.</p>
-          <input name="token" type="password" autoFocus placeholder="APP_TOKEN" />
+          <p className="muted">Ingresa la contraseña de acceso (APP_TOKEN).</p>
+          {getToken() && <p className="error small">Contraseña incorrecta, inténtalo de nuevo.</p>}
+          <input name="token" type="password" autoFocus placeholder="Contraseña" />
           <button className="primary wide" type="submit">
             Entrar
           </button>

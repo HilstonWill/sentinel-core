@@ -37,9 +37,16 @@ export function ChatPanel({ messages, plans, thinking, busyPlan, onSend, onConfi
   const [tick, setTick] = useState(0);
   const endRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [messages, thinking, plans]);
+  // Con llaves: en Chrome reciente scrollIntoView devuelve una Promise, y un efecto que
+  // devuelve algo que no es una función rompe React al desmontar (pantalla en blanco).
   useEffect(() => {
-    if (!thinking) return setTick(0);
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, thinking, plans]);
+  useEffect(() => {
+    if (!thinking) {
+      setTick(0);
+      return;
+    }
     const t = setInterval(() => setTick((n) => n + 1), 2200);
     return () => clearInterval(t);
   }, [thinking]);

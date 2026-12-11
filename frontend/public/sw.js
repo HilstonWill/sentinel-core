@@ -1,6 +1,6 @@
 // Service worker mínimo: permite instalar la app y abrirla sin conexión.
 // Los datos (/api) siempre van a la red: nunca se guardan saldos en caché.
-const CACHE = "sentinel-shell-v1";
+const CACHE = "sentinel-shell-v2";
 const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
